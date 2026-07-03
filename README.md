@@ -3,7 +3,7 @@
 
 **Note: This is only public documenation. The code is private.**
 
-[Buy This Plugin](https://builtbybit.com/creators/zenologia.480010/)
+[Buy This Plugin](https://builtbybit.com/creators/zenologia.480010/) or [Join my discord](https://discord.gg/RTr4XXJQqd)
 
 A modern, in-game GUI menu builder for Paper servers — build clickable menus for shops, warps, kits, rules, info panels, and more without ever touching a YAML file by hand.  
 Designed for performance, flexibility, and admin control, every menu is created and edited live in-game, backed by per-item commands, permissions, fallback items, and cooldowns.
