@@ -41,7 +41,7 @@ Designed for performance, flexibility, and admin control, every menu is created 
 ---
 
 ## Requirements
-- Paper 1.21.11+
+- Paper 1.21.11, 26.1.x, or 26.2
 - Java 21+
 - PlaceholderAPI (required — ZMenus will not enable without it)
 - PacketEvents (required — ZMenus will not enable without it)
