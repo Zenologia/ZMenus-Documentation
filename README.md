@@ -332,8 +332,18 @@ storage:
       table-prefix: "zmenus_"
 ```
 
+### Disable the global fallback item
+
+When a player lacks an item's permission and that item has no fallback of its own, ZMenus shows the global fallback. To hide it, keep the `global-fallback-item` section in `config.yml` and set its `material` to two single quotes with no space between them.
+
+```yaml
+global-fallback-item:
+  material: ''
+```
+
+Run `/zmenus reload` to apply the change. In ZMenus 1.2.0, deleting the `material` key or the entire section restores the default `BARRIER` on startup or reload. A blank value keeps the global fallback disabled. Individual item fallbacks still work.
+
 ### Notes
-- `global-fallback-item` is shown when a player lacks an item's permission and that item has no per-item fallback. Remove the section, or use a blank/invalid material, to disable it.
 - `editing.default-container-type` and `editing.default-rows` pre-select the highlighted option in the create selectors.
 - `behavior.chat-input-timeout-seconds` has a minimum of 5 seconds.
 - `behavior.suppress-stonecutter-recipe-grid` hides the recipe grid a stonecutter draws in the centre of its window for STONECUTTER menus, so the items you place are not joined by clickable-looking recipe outputs. It applies only to ZMenus stonecutter menus; real stonecutters are unaffected.
