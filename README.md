@@ -1,4 +1,4 @@
-# 🌟 ZMenus 1.2.0
+# 🌟 ZMenus 1.3.0
 *Developed by Zenologia*
 
 This repository contains the public documentation for ZMenus. The source code is private.
@@ -6,6 +6,8 @@ This repository contains the public documentation for ZMenus. The source code is
 [Buy ZMenus on BuiltByBit](https://builtbybit.com/creators/zenologia.480010/) · [Join the Discord](https://discord.gg/RTr4XXJQqd)
 
 Build and edit clickable menus for warps, kits, rules, and more directly in Paper. On **Paper 26.3** you can also [set up a shop](#physical-currency-shops) that takes custom items as payment and tracks each player's purchases.
+
+**New in 1.3.0** · [Build an Elytra trade](#trade-an-elytra-and-custom-items-for-an-unbreakable-elytra) · [Manage costs](#manage-costs) · [Upgrade an existing shop](#upgrade-an-existing-shop) · [Customize the price display](#shop-display)
 
 ## What it does (and doesn't) do
 
@@ -16,7 +18,7 @@ Build and edit clickable menus for warps, kits, rules, and more directly in Pape
 - ✅ Adds per-item cooldowns and one-time-use items, backed by YAML, SQLite, or MySQL.
 - ✅ Renders all text with MiniMessage and resolves PlaceholderAPI placeholders per viewer.
 - ✅ Registers a shortcut command for every menu (for example `/shop`).
-- ✅ Accepts physical currency for items or console rewards on Paper 26.3. The shop needs no economy plugin or NPC.
+- ✅ Lets players trade one or more items for a reward on Paper 26.3. Set a quantity and [matching mode](#matching-modes) for each required item. No economy plugin or NPC is needed.
 - ❌ Does not register its own PlaceholderAPI placeholders — it consumes the placeholders other plugins provide.
 - ❌ Not a chat, scoreboard, or hologram plugin.
 
@@ -31,7 +33,7 @@ Build and edit clickable menus for warps, kits, rules, and more directly in Pape
 - 🪧 Per-item fallback items, plus a configurable server-wide global fallback item
 - ⏱️ Cooldowns (`10s`, `5m`, `1h`, `2d`, `1w`) and one-time-use items
 - 🗄️ Cooldown storage in YAML, SQLite, or MySQL with automatic migration between backends
-- 🛒 Physical currency, optional purchase confirmation, and independent player limits on Paper 26.3
+- 🛒 [Multi-item trades](#trade-an-elytra-and-custom-items-for-an-unbreakable-elytra), optional purchase confirmation and per-player limits on Paper 26.3
 - 💬 MiniMessage and legacy `&` color codes, plus PlaceholderAPI support, in titles, names, lore, and commands
 - 🔁 Hot-reload watcher that picks up menu file changes automatically
 - 🧰 Per-menu shortcut commands with tab-completion across the admin command suite
@@ -83,7 +85,7 @@ Important notes:
 ## Quick start
 
 1. `/zmenus create shop` — choose a container type (and rows for chests) from the selector, then land in the page editor.
-2. **Place items** — drag or left-click an item from your inventory into a slot in the page editor.
+2. **Place items** — pick up a stack on your cursor and left-click an empty slot in the page editor. Return the stack to your inventory.
 3. **Configure an item** — left-click an item already in the editor to open the item editor, where you can set its name, lore, commands, permission, cooldown, and more.
 4. **Set the menu permission** — in the settings menu, use *Edit Menu Permission*. Leave it blank to make the menu public, or set a node your players already have.
 5. **Open it** — run `/shop` (the auto-generated shortcut) or `/zmenus open shop`.
@@ -92,7 +94,9 @@ Important notes:
 
 ## Physical currency shops
 
-On Paper 26.3, run `/zmenus edit shop` to open the menu from the [quick start](#quick-start). To give a staff member access to **Shop Settings**, grant `zmenus.shop.edit` alongside [menu editing access](#permissions). Players only need access to the menu and the item they want to buy.
+**Paper 26.3 only.** To edit the menu from the [quick start](#quick-start), run `/zmenus edit shop`, choose **Edit Page 1**, and left-click the offer's icon. For a new menu, `/zmenus create shop` opens the page editor after you choose a container. Place an icon and left-click it to open the item editor.
+
+Choose **Shop Settings** on an `ACTION` item. Operators can do this by default. Other staff need both [menu editing access](#configurable-gating) and `zmenus.shop.edit`. Players only need permission to open the menu and see the item. For the default `shop` menu, grant players `zmenus.shop` or [make the menu public](#menu-access-permissions).
 
 To change `/shop` to `/market`, choose **Edit Shortcut** in menu settings and enter `market` without the slash. Choose an unused name. Changing the shortcut keeps the menu permission and purchase history intact.
 
@@ -100,24 +104,76 @@ To change `/shop` to `/market`, choose **Edit Shortcut** in menu settings and en
 
 1. Place an Elytra icon on a page, open its item editor, and select **Shop Settings**. New `ACTION` items have shop mode turned off by default.
 2. Hold a custom coin and click **Set currency from main hand**, or left-click the coin stack in your inventory. Capturing a sample leaves the original stack untouched.
-3. Choose **Edit price** and enter `25`. Under **Currency matching**, choose **Exact item** or **Material and model** using the table below.
+3. Choose **Edit price** and enter `25`. Leave **Currency matching** on **Exact item** if your coin has identifying tags. See [matching modes](#matching-modes) for the alternatives.
 4. Right-click the actual Elytra in your inventory or use **Set reward from main hand**. Choose **Edit reward quantity** and enter `1`. The menu icon and the delivered item are separate, so shop text stays off the reward.
 5. Cycle **Purchase limit period** to **Weekly**, choose **Edit purchase limit** and enter `1`, then turn on **Shop mode**. Leave confirmation on to let the buyer review the purchase.
 
 Each player can now buy one Elytra for 25 coins per week. Buying the Elytra uses only that player's allowance. There is no server-wide stock cap.
 
-| Currency matching | What counts as payment |
+To show enchantments in the shop and on the confirmation screen, place the enchanted item as the icon or use **Use Main-Hand Item** in the item editor. Set the actual reward separately in **Shop Settings**. Changing the reward keeps your chosen icon, and editing the icon leaves the buyer's item untouched.
+
+### Trade an Elytra and custom items for an unbreakable Elytra
+
+Players pay **one Elytra, five Forge Coins and three Runes** to receive **one unbreakable Elytra**. Bring a sample of each required item and an Elytra that already has the unbreakable property. You can use your own custom items in place of the coins and runes.
+
+| Required item | Amount | Matching mode in the editor | What qualifies |
+|---|---:|---|---|
+| Elytra | 1 | Any item of this material | Damaged, renamed and enchanted Elytras all count. |
+| Forge Coin | 5 | Exact item | The coin must retain its name, lore and custom tags. |
+| Rune | 3 | Material and model | The material and model data must match. A different name or lore is fine. |
+
+1. On a new `ACTION` item, open **Shop Settings → Manage Costs**. Left-click the Elytra, coin and rune stacks in your inventory, once each. Three entries appear in the top panel. Your samples stay in your inventory.
+2. Left-click the coin entry in the top panel and enter `5` in chat. Set the rune amount to `3` the same way. Leave the Elytra at `1`.
+3. Leave the coin on **Exact item**. Right-click the Elytra entry until it shows **Any item of this material**. If the Rune has an item model or CustomModelData, right-click its entry once to select **Material and model**. Otherwise, leave it on **Exact item**.
+4. Click **Back** to return to **Shop Settings**. Right-click the already-unbreakable Elytra in your inventory. Choose **Edit reward quantity**, enter `1`, leave **Purchase confirmation** enabled and turn on **Shop mode**.
+
+The buyer receives a copy of the reward you selected, including its unbreakable property. Damage, names and enchantments from the traded Elytra do not transfer. The same setup works with other items.
+
+> **Any item of this material** also accepts custom and already-unbreakable Elytras. Players should unequip the Elytra they want to trade and put any they want to keep in a chest. To accept only items identical to a fresh Elytra, capture an unused, unmodified Elytra and leave it on **Exact item**.
+
+**Check the trade before opening it to players.** Put the editor samples and reward in a chest, then open `/shop` with one regular Elytra, four coins and three runes. With the default price display, the offer should show five coins required and four available. Attempting to buy should leave the inventory untouched. Add the fifth coin, left-click the offer and confirm. All three costs should be deducted once and the captured reward should appear.
+
+### Manage costs
+
+**Shop Settings** and **Manage Costs** handle inventory clicks differently. In **Shop Settings**, left-clicking a stack sets or replaces the **first cost**. Right-clicking a stack sets the **reward**. Open **Manage Costs** to append another requirement.
+
+| Action in Manage Costs | Result |
 |---|---|
-| **Exact item** (default) | The same material and item data as the sample, including its name, lore, and custom tags. Stack size is ignored. |
-| **Material and model** | The same material, `minecraft:item_model` and CustomModelData as captured. Names, lore, and other tags are ignored. The sample needs at least one model field. |
+| Left-click a stack in your inventory or choose **Add cost** with an item in hand | Append a sample without consuming it. The stack size does not set the price. |
+| Left-click a cost | Enter a positive whole number in chat, or type `cancel` to keep the previous amount. |
+| Right-click a cost | Cycle matching modes. Samples without model data skip model matching. |
+| Shift-right-click a cost | Remove that requirement. Disable the offer before removing its last cost. |
+| Previous or next arrow | Browse the list. Pages are added as needed, with 45 entries per page in the default layout. |
+
+You can add as many costs as you need. Players must pay every cost in the list to buy one reward. Each new cost starts at `1` with **Exact item** matching. If you set the price or matching mode in **Shop Settings** before capturing the first item, the first cost uses those settings. Each successful edit saves immediately.
+
+### Matching modes
+
+| Editor label | Saved `match` value | What counts as payment |
+|---|---|---|
+| **Exact item** (default) | `EXACT` | Same material and item data as the sample, including damage, enchantments, name, lore and custom tags. Stack size is ignored. |
+| **Material and model** | `MODEL` | Same material, `minecraft:item_model` and CustomModelData. The sample needs at least one model field. Names, lore and other tags are ignored. |
+| **Any item of this material** | `MATERIAL` | Any item of the same base material, regardless of its damage, enchantments, name, model or other data. |
 
 Model matching needs no plugin IDs. If two plugins produce identical material and model fields, both items are accepted. Choose **Exact item** when other data distinguishes the genuine currency.
 
+### Upgrade an existing shop
+
+Existing single-cost offers work in 1.3.0 without conversion. To add a requirement, open the existing offer's **Shop Settings → Manage Costs**. The current currency appears as the first entry. Left-click the extra item in your inventory, set its amount and matching mode, then review the full price in the player menu.
+
+Editing the same offer preserves its ID and purchase history. Removing costs until one remains restores the single-cost file format. Deleting and recreating the offer starts a new purchase history.
+
+On Paper 26.3, startup and `/zmenus reload` add missing controls and messages. If the **Currency matching** button still lists only two modes, save any custom wording you want to keep. Remove only `shop-editor.buttons.TOGGLE_MATCH.lore` from `editor-guis.yml` and run `/zmenus reload` to restore the current wording.
+
 ### Checkout and limits
 
-Players left-click to buy one bundle. Confirmation is on by default and can be switched off per offer. Shift-clicks and duplicate submissions are blocked. ZMenus counts coins across the hotbar and main inventory, excluding armor and the offhand. If the full reward won't fit after payment, the player keeps their coins. The menu refreshes after a purchase.
+Players left-click to buy one bundle. Confirmation is on by default and can be switched off per offer. Shift-clicks and duplicate submissions are blocked. ZMenus checks the hotbar and main inventory, excluding armor and the offhand. Players must unequip a worn Elytra to trade it.
 
-Each offer delivers either a physical bundle or one console command. **Set console reward** replaces the physical reward. For example, enter `give %player% minecraft:diamond 3` as the command. ZMenus refunds the price if dispatch reports failure. A successful dispatch cannot verify whether another plugin delivered its reward. Use a physical reward for inventory space checks. Enabling an offer suspends the slot's ordinary command list.
+ZMenus reserves exact matches first, then model matches and finally material matches. Within each mode it follows the order in the editor. One item cannot pay two costs. If the player lacks any required item or the full reward won’t fit after payment, the player keeps all their items. The menu refreshes after a purchase.
+
+Suppose a trade requires one Forge Coin (`EXACT`) and two gold nuggets (`MATERIAL`). The coin is itself a custom gold nugget. A buyer with one coin and one plain nugget is still one nugget short. ZMenus reserves the coin first, even if the nuggets appear first in the editor.
+
+Each offer delivers either a physical bundle or one console command. **Set console reward** replaces the physical reward. For example, enter `give %player% minecraft:diamond 3` as the command. ZMenus refunds the price if dispatch reports failure. A successful dispatch cannot verify whether another plugin delivered its reward. Use a physical reward for inventory space checks. Enabling an offer suspends the slot's ordinary command list. Disabling shop mode makes those commands active again.
 
 | Limit | Purchases allowed per player |
 |---|---|
@@ -126,7 +182,7 @@ Each offer delivers either a physical bundle or one console command. **Set conso
 | Daily | A fixed total until the next daily reset |
 | Weekly | A fixed total until the next weekly reset |
 
-One successful purchase counts once regardless of bundle size. The normal item cooldown can also require a wait between purchases. Purchase history follows each offer through restarts, edits, and menu renames. Deleting and recreating an offer gives it a new ID and a fresh allowance.
+One successful purchase counts once toward the player's limit, regardless of the number of costs or the reward quantity. The normal item cooldown can also require a wait between purchases. Purchase history follows each offer through restarts, edits, and menu renames. Deleting and recreating an offer gives it a new ID and a fresh allowance.
 
 Daily allowances reset at midnight in `America/New_York` by default. Weekly allowances reset on Mondays at the same local time. Change `shop.timezone`, `shop.reset-time`, and `shop.week-start` in `config.yml` to match your server's schedule.
 
@@ -212,7 +268,7 @@ The hub for a menu. From here you can:
 
 A live view of the menu where you arrange items:
 
-- **Left-click an empty slot** while holding an item — places that item in the slot
+- **Left-click an empty slot** with a stack on your cursor — copies the item into the slot. Dragging onto the menu is blocked.
 - **Left-click an existing item** — opens the item editor
 - **Right-click an existing item** — deletes it (after confirmation)
 - **Middle-click an existing item** — clones it onto your cursor (if `editing.allow-middle-click-clone` is enabled)
@@ -221,7 +277,7 @@ A live view of the menu where you arrange items:
 
 Configure a single item:
 
-- **Use Main-Hand Item** — copy your held item's material, name, and lore into the slot
+- **Use Main-Hand Item** — copy your held item into the slot, including enchantments, stored book enchantments, glint settings, damage, and custom model data
 - **Edit Name / Edit Lore** — set the display name and lore via chat (use `|` to separate lore lines)
 - **Edit Commands** — choose an execution mode, then enter commands separated by `;`
 - **Edit Permission** — restrict who sees the item (send blank to clear)
@@ -319,12 +375,36 @@ On Paper 26.3, ZMenus appends the lines in `shop.lore` to the offer's descriptio
 
 | Token | Display |
 |---|---|
-| `%shop_price%`, `%shop_currency%` | Price per bundle and currency name |
+| `%shop_price%`, `%shop_currency%` | Required amount and item name for each cost |
+| `%shop_costs%` | Combined price, for example `1 elytra + 5 Forge Coin + 3 Rune` |
 | `%shop_reward%` | Reward description, including the quantity for physical bundles |
-| `%shop_balance%` | Matching currency in the viewer's hotbar and main inventory |
+| `%shop_balance%` | Matching quantity available for this cost after reserving items for higher-priority costs |
 | `%shop_remaining%`, `%shop_limit%` | Viewer’s remaining purchases and the offer’s limit |
 | `%shop_reset%`, `%shop_cooldown%` | Time to the next allowance reset and remaining item cooldown |
 | `%shop_status%` | Current purchase status for the viewer |
+
+In lore, consecutive lines using `%shop_price%`, `%shop_currency%` or `%shop_balance%` repeat as a group for each cost. Put `%shop_costs%` on a separate line for a compact summary. In names and messages, `%shop_price% %shop_currency%` also shows the combined price. If repeating the lines would exceed the lore limit, ZMenus displays the costs inline.
+
+To show how many of each item the player has, edit the existing `shop` section in `config.yml`. Keep `auto-lore: true`, replace only the `lore` list as shown below and run `/zmenus reload`.
+
+```yaml
+shop:
+  auto-lore: true
+  lore:
+    - "<gold>%shop_reward%"
+    - "<gray>%shop_currency%: <white>%shop_balance% / %shop_price%"
+    - "%shop_status%"
+```
+
+For the [Elytra trade](#trade-an-elytra-and-custom-items-for-an-unbreakable-elytra), the middle line expands to three lines. A buyer who is one coin short sees these counts with the example item names.
+
+```text
+elytra: 1 / 1
+Forge Coin: 4 / 5
+Rune: 3 / 3
+```
+
+For a single price line, use `"<gold>%shop_costs%"` in place of the middle line. It displays `1 elytra + 5 Forge Coin + 3 Rune`.
 
 ---
 
@@ -425,7 +505,7 @@ global-fallback-item:
   material: ''
 ```
 
-Run `/zmenus reload` to apply the change. In ZMenus 1.2.0, deleting the `material` key or the entire section restores the default `BARRIER` on startup or reload. A blank value keeps the global fallback disabled. Individual item fallbacks still work.
+Run `/zmenus reload` to apply the change. Deleting the `material` key or the entire section restores the default `BARRIER` on startup or reload. A blank value keeps the global fallback disabled. Individual item fallbacks still work.
 
 ### Notes
 - `editing.default-container-type` and `editing.default-rows` pre-select the highlighted option in the create selectors.
@@ -445,7 +525,7 @@ Messages for players, admins and the console are grouped by category. ZMenus wri
 | `menu` | players | MiniMessage | reload/delete notices, edit locks, chat-prompt cancel/timeout |
 | `cooldowns` | players / admins | MiniMessage | on-cooldown and "already used" messages, `clearcooldown` confirmations |
 | `shop` | players | MiniMessage | confirmation, prices, purchase limits, refunds and receipts on Paper 26.3 |
-| `shop-editor` | admins | MiniMessage | shortcut and offer prompts, currency matching and limit settings on Paper 26.3 |
+| `shop-editor` | admins | MiniMessage | shortcut and offer prompts, cost amounts, matching modes and limits on Paper 26.3 |
 | `general` | players / admins | MiniMessage | `error` wrapper applied to surfaced error text |
 | `commands` | command senders | MiniMessage | command feedback, `usage:` lines, the `help:` listing |
 | `editor` | admins | MiniMessage | every editor chat `prompt:`, GUI `status:` words, inline `error:` messages |
@@ -497,6 +577,7 @@ log:
 
 Check the default text for the tokens each message accepts. The [shop display table](#shop-display) lists the purchase tokens.
 
+- `%shop_costs%` — the combined price in purchase messages such as `shop.confirm`, `shop.not-enough` and `shop.purchased`. See [shop display](#shop-display) for the full list.
 - `%time%` — remaining cooldown time
 - `%player%` — target player name
 - `%menu%` — menu name
@@ -520,6 +601,20 @@ Configure the type selector, row selector, settings menu, page editor titles, it
 On startup and reload, ZMenus adds missing keys to `editor-guis.yml` and preserves your customizations.
 
 On Paper 26.3, edit `shop-editor.buttons` to move or rename the controls in **Shop Settings**. For example, the **Edit price** button uses `%shop_price%` for the current price, and **Edit purchase limit** uses `%shop_cap%` for the number of purchases allowed per player.
+
+### Customize Manage Costs
+
+In `editor-guis.yml`, `shop-editor.buttons.MANAGE_COSTS` opens the list. Set `shop-editor.costs.size` to a multiple of nine between 18 and 54. The bottom row and any slots assigned to controls are reserved. The default 54-slot layout holds 45 costs per page.
+
+| Where to use the token | Available values |
+|---|---|
+| Shop Settings title and buttons | `%shop_cost_count%` counts the requirements. `%shop_price%`, `%shop_currency%` and `%shop_match%` describe the first cost. |
+| Manage Costs title and buttons | `%cost_page%` and `%cost_pages%` show the current and total pages. `%shop_cost_count%` counts entries across all pages. |
+| `shop-editor.costs.entry.name` and `entry.lore` | `%cost_index%`, `%cost_item%`, `%cost_material%`, `%cost_amount%` and `%cost_match%` describe the individual cost. |
+
+The four controls under `shop-editor.costs.buttons` are `PAGE_PREVIOUS`, `BACK`, `ADD_COST` and `PAGE_NEXT`. The editor hides arrows when there is no page in that direction.
+
+### Other editor placeholders
 
 GUI titles and buttons support these placeholders depending on the screen: `%menu%`, `%menu_title%`, `%page%`, `%page_count%`, `%slot%`, `%container_type%`, `%item_type%`, `%one_time_status%`, `%hide_attributes_status%`, `%editor_mode%`, and (in the create selectors) `%type%` and `%rows%`.
 
@@ -577,6 +672,7 @@ pages:
 | `menu.command` | menu | The shortcut command label |
 | `menu.permission` | menu | Open permission (blank for public, omitted for the default node) |
 | `material` | item | The item material (required) |
+| `icon-data` | item or fallback | Optional item data saved by the editor. Recapture the icon in-game to replace it. |
 | `name` / `lore` | item | Display name and lore (MiniMessage and legacy `&` codes) |
 | `commands` | item | Click commands with optional execution-mode prefix |
 | `shop` | item | Offer settings and captured item data managed by **Shop Settings** |
@@ -591,13 +687,19 @@ pages:
 
 Slot keys under `items` are the numeric inventory slots. Menu names must be filesystem-safe (no whitespace or reserved characters).
 
-The editor generates `shop.id` for purchase tracking and stores the captured item templates as encoded data in `shop.currency` and `shop.reward`. Keep the original ID when restoring an offer. Use the editor to create a separate offer with its own purchase history. A console reward uses `shop.command` in place of the physical reward and quantity.
+The editor saves one copy of the icon. Its name, lore, attribute visibility, and item model remain editable. If you change the material by hand, remove `icon-data` or capture a new icon. Menus without this field continue to use the material and display settings.
+
+The editor generates `shop.id` for purchase tracking. Keep this ID when restoring an offer. Use the editor to create a separate offer with its own purchase history. A physical reward uses `shop.reward` and `shop.quantity`. A console reward uses `shop.command`.
+
+Existing single-cost offers keep `shop.currency`, `shop.price` and `shop.match`. Offers with multiple costs store an ordered `shop.costs` list instead. Each entry contains an encoded `currency` sample, a positive integer `price` and a `match` of `EXACT`, `MODEL` or `MATERIAL`. Use the editor to capture item data. Mixing the two formats or including a malformed cost prevents the menu from loading.
 
 ---
 
 ## Purchase history
 
 On Paper 26.3, select the history backend with `storage.purchases.type`. The player UUID and offer ID identify each player's purchases independently of menu names and slot numbers.
+
+Each multi-cost transaction records one bundle (`price: 1`) with the full itemized price in the `currency` field. Single-cost records keep their original amount and currency name.
 
 | Backend | Where data lives |
 |---|---|
@@ -637,6 +739,8 @@ Open the menu in the editor, choose *Edit Menu Permission*, and send a blank mes
 **Give a kit only to players with permission, and show a "locked" item to everyone else:**  
 Set an item permission, then use *Edit Fallback* to design the locked item shown to players without it.
 
+**Trade several items for one reward.** Use [Manage Costs](#manage-costs) to add each requirement. The [Elytra example](#trade-an-elytra-and-custom-items-for-an-unbreakable-elytra) uses all three matching modes in one offer.
+
 **Let players pay with a custom coin on Paper 26.3**  
 Use [Shop Settings](#physical-currency-shops) to capture the coin and reward, then set the price. Regular command lists continue after a failed command, so separate charge and reward commands can give a player an unpaid reward.
 
@@ -650,8 +754,16 @@ Set `storage.cooldowns.type: MYSQL`, fill in the MySQL section, and run `/zmenus
 
 ## Troubleshooting
 
-- **I can’t find Shop Settings.** Check that the server runs Paper 26.3, the item is an `ACTION` item and your account has both menu editing access and `zmenus.shop.edit`.
-- **A player still has a purchase limit after `/zmenus clearcooldown`.** The command clears the item timer. [Purchase limits](#checkout-and-limits) are tracked separately.
+| Shop issue | What to check |
+|---|---|
+| **Shop Settings** is missing | Confirm the server runs Paper 26.3, the item type is `ACTION`, and the editor has both [required permissions](#permissions). |
+| Adding an item replaced the first cost | Open **Manage Costs** before left-clicking the next stack. In **Shop Settings**, the same click edits the first cost. |
+| The editor skips **Material and model** | Capture an item with an item model or CustomModelData. A display name alone does not qualify. |
+| The player has the items but cannot buy | Check the hotbar and main inventory. Unequip armor, move items out of the offhand and check for different item data or [overlapping requirements](#checkout-and-limits). |
+| A purchase says the offer changed | Reopen the menu and check the new price. Changes made while a buyer is reviewing an offer invalidate the old confirmation. |
+| The menu stopped loading after manual edits | Check the log and the [shop fields](#field-reference). Use one cost format per offer. A malformed requirement prevents the menu from loading. |
+| A player still has a purchase limit after `/zmenus clearcooldown` | This command clears the item timer. ZMenus tracks [purchase limits](#checkout-and-limits) separately. |
+
 - **ZMenus does not enable:** PlaceholderAPI and PacketEvents are required. Install them and restart.
 - **Players can't open a menu they should see:** the menu's default permission is `zmenus.<menu-name>`, which only operators have by default. Grant it, or clear the menu permission in the editor.
 - **A placeholder shows as raw text:** make sure the providing PlaceholderAPI expansion is installed and the placeholder is correct.
